@@ -28,7 +28,7 @@
   "dependencies": {
     "@astrojs/mdx": "^5.0.4",
     "@astrojs/netlify": "^7.0.8",
-    "@astrojs/rss": "^4.0.18",
+    "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.2",
     "@tabler/icons": "^3.42.0",
     "@tailwindcss/vite": "^4.2.4",

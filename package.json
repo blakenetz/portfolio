@@ -27,7 +27,7 @@
   "homepage": "https://blakenetzeband.com",
   "dependencies": {
     "@astrojs/mdx": "^5.0.4",
-    "@astrojs/netlify": "^7.0.8",
+    "@astrojs/netlify": "^8.1.2",
     "@astrojs/rss": "^4.0.18",
     "@astrojs/sitemap": "^3.7.2",
     "@tabler/icons": "^3.42.0",

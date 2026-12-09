@@ -65,20 +65,41 @@ function getGradientStops(index: number) {
   ];
 }
 
+const prefersReducedMotion = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 class BaseCanvas {
   abortController: AbortController;
   stage: Konva.Stage;
   layer: Konva.Layer;
+  animation?: Konva.Animation;
 
-  constructor(target: string) {
+  /**
+   * @param pixelRatio optional canvas resolution override. Full-screen layers
+   * redrawn every frame are much cheaper at 1x than at the device's 2-3x.
+   */
+  constructor(target: string, { pixelRatio }: { pixelRatio?: number } = {}) {
     this.abortController = new AbortController();
     this.stage = new Konva.Stage({
       container: target,
       width: window.innerWidth,
       height: window.innerHeight,
     });
-    this.layer = new Konva.Layer();
+    // pointer handling uses window listeners, so skip Konva's hit-graph drawing
+    this.layer = new Konva.Layer({ listening: false });
+    if (pixelRatio) this.layer.getCanvas().setPixelRatio(pixelRatio);
     this.stage.add(this.layer);
+  }
+
+  /**
+   * Tear down everything this canvas created. Must be called before creating
+   * a replacement (e.g. on client-side navigation), otherwise old stages keep
+   * animating offscreen.
+   */
+  destroy() {
+    this.abortController.abort();
+    this.animation?.stop();
+    this.stage.destroy();
   }
 
   // Pythagorean theorem to get the diagonal distance of the screen
@@ -110,12 +131,6 @@ class BaseCanvas {
       mouseleave: (e: MouseEvent, el: HTMLElement) => void;
     }>,
   ) {
-    window.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "hidden") {
-        this.abortController.abort();
-      }
-    });
-
     /**
      * adjust stage dimensions
      */
@@ -207,7 +222,7 @@ export class BlobBackgroundCanvas extends BaseCanvas {
   blobs: Blob[];
 
   constructor(target: string) {
-    super(target);
+    super(target, { pixelRatio: 1 });
     // create content for layers
     this.blobs = this.generateBlobs();
     this.initializeBlobAnimations();
@@ -292,13 +307,21 @@ export class BlobBackgroundCanvas extends BaseCanvas {
   }
 
   private initializeBlobAnimations() {
-    const animation = new Konva.Animation((frame) => {
-      if (!frame) return;
+    if (prefersReducedMotion()) return;
+
+    // the wobble is a slow ~6s sway, so ~30fps is visually identical to 60fps
+    // at half the cost. Returning false tells Konva to skip the redraw.
+    const frameInterval = 1000 / 30;
+    let lastDraw = -Infinity;
+
+    this.animation = new Konva.Animation((frame) => {
+      if (!frame || frame.time - lastDraw < frameInterval) return false;
+      lastDraw = frame.time;
       this.blobs.forEach(({ node }) => {
         node.skewX(Math.sin(frame.time / 1000) * 0.1);
       });
-    });
-    animation.start();
+    }, this.layer);
+    this.animation.start();
   }
 }
 

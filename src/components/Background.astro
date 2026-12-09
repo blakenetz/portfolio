@@ -24,7 +24,7 @@ const {
 {showCheckerboard && <section id="checkerboard" class="fixed inset-0 -z-10" />}
 <div
   id="noise"
-  class="bg-size-200 pointer-events-none fixed -inset-[150%] h-[400%] w-[400%] bg-repeat opacity-15"
+  class="bg-size-200 pointer-events-none fixed -inset-1/2 h-[200%] w-[200%] bg-repeat opacity-15"
   transition:persist
 >
 </div>
@@ -90,12 +90,19 @@ const {
   } from "~/lib/canvas.client";
   import { isTouchDevice } from "~/lib/utils.client";
 
+  let canvases: { destroy: () => void }[] = [];
+
   document.addEventListener("astro:page-load", () => {
+    // ClientRouter fires this on every navigation: tear down the previous
+    // canvases first so their animations and listeners don't pile up
+    canvases.forEach((canvas) => canvas.destroy());
+    canvases = [];
+
     if (document.getElementById("checkerboard")) {
-      new CheckerboardBackgroundCanvas("checkerboard");
+      canvases.push(new CheckerboardBackgroundCanvas("checkerboard"));
     }
 
-    new BlobBackgroundCanvas("background");
-    if (!isTouchDevice()) new CursorCanvas("cursor");
+    canvases.push(new BlobBackgroundCanvas("background"));
+    if (!isTouchDevice()) canvases.push(new CursorCanvas("cursor"));
   });
 </script>

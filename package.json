@@ -26,9 +26,9 @@
   },
   "homepage": "https://blakenetzeband.com",
   "dependencies": {
-    "@astrojs/mdx": "^5.0.4",
+    "@astrojs/mdx": "^8.1.6",
     "@astrojs/netlify": "^7.0.8",
-    "@astrojs/rss": "^4.0.18",
+    "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.2",
     "@tabler/icons": "^3.42.0",
     "@tailwindcss/vite": "^4.2.4",
@@ -37,7 +37,7 @@
     "konva": "^10.3.0",
     "lru-cache": "^11.3.6",
     "octokit": "^5.0.5",
-    "sharp": "^0.34.5",
+    "sharp": "^0.35.4",
     "tailwindcss": "^4.2.4",
     "unstorage": "^1.17.5"
   },

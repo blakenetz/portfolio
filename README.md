@@ -27,4 +27,4 @@ Live at [blakenetzeband . com](https://blakenetzeband.com)
 - Full accessibly
 - [View Transitions](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API)
 - Link prefetching
-- SSR, SSG, and on-demand rendering with [https://docs.astro.build/en/guides/server-islands/](Astro's Server Island)
+- SSR, SSG, and on-demand rendering with [Astro's Server Island](https://docs.astro.build/en/guides/server-islands)

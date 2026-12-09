@@ -10,7 +10,11 @@ const { as: Tag = "div", class: className, ...props } = Astro.props;
 
 <Tag
   {...props}
-  class:list={["grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4", className]}
+  class:list={[
+    // clip x-overflow so card hover glows (-inset-1) can't widen the page on mobile
+    "grid grid-cols-2 overflow-x-clip md:grid-cols-3 lg:grid-cols-4",
+    className,
+  ]}
 >
   <slot />
 </Tag>
